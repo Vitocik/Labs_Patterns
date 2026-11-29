@@ -1,0 +1,15 @@
+
+digraph G {
+ graph [rankdir=TB, bgcolor="white", pad="0.25", nodesep="0.45", ranksep="0.65", splines=ortho, fontname="DejaVu Sans", labelloc=t, label="Лабораторная работа №12 — Clean Architecture", fontsize=20];
+ node [shape=record, style="rounded,filled", color="#4b5563", fontname="DejaVu Sans", fontsize=14, margin="0.18,0.12", width=6.5];
+ edge [color="#374151", fontname="DejaVu Sans", fontsize=11, arrowsize=0.9];
+ Presentation [label="{PRESENTATION / FRAMEWORKS & DRIVERS|Program (Composition Root)\lConsoleTrajectoryPresenter\lФормирование запроса и вывод DTO\l}", fillcolor="#eaf2ff"];
+ Application [label="{APPLICATION / USE CASES|CalculateTrajectoryUseCase\lCalculateTrajectoryRequest / Response DTO\lITrajectoryCalculationEngine (порт)\l}", fillcolor="#e5f7ed"];
+ Domain [label="{DOMAIN / ENTERPRISE BUSINESS RULES|TrajectoryParameters\lTrajectoryPoint\lTrajectoryResult\lTrajectoryParameterRules\l}", fillcolor="#f1edff"];
+ Infrastructure [label="{INFRASTRUCTURE / ADAPTERS|BallisticTrajectoryEngine\lРеализует ITrajectoryCalculationEngine\lВыполняет расчёт и формирует точки\l}", fillcolor="#fff4df"];
+ Presentation -> Application [label="вызывает сценарий"];
+ Presentation -> Infrastructure [style=dashed, label="Composition Root связывает реализацию"];
+ Application -> Domain [label="использует сущности и правила"];
+ Infrastructure -> Domain [label="работает с доменными моделями"];
+ Infrastructure -> Application [label="реализует порт", arrowhead=empty, constraint=false];
+}

@@ -1,0 +1,19 @@
+
+digraph G {
+ graph [rankdir=TB, bgcolor="white", pad="0.25", nodesep="0.30", ranksep="0.40", splines=ortho, fontname="DejaVu Sans", labelloc=t, label="Последовательность обработки запроса в Clean Architecture", fontsize=17];
+ node [shape=box, style="rounded,filled", fillcolor="#f7f9fc", color="#4b5563", fontname="DejaVu Sans", fontsize=10, margin="0.14,0.08", width=5.8];
+ edge [color="#374151", fontname="DejaVu Sans", fontsize=9, arrowsize=0.8];
+ UI [label="1. Program (Composition Root) получает запрос и создаёт зависимости", fillcolor="#eaf2ff"];
+ UC [label="2. CalculateTrajectoryUseCase.Execute(request DTO)
+Преобразует запрос в доменные параметры", fillcolor="#e5f7ed"];
+ Rules [label="3. TrajectoryParameterRules.Validate(parameters)
+Проверяет ограничения предметной области", fillcolor="#f1edff"];
+ Port [label="4. Application вызывает ITrajectoryCalculationEngine
+Use case знает только контракт (порт)", fillcolor="#e5f7ed"];
+ Engine [label="5. BallisticTrajectoryEngine (Infrastructure)
+Выполняет численный расчёт", fillcolor="#fff4df"];
+ Result [label="6. Движок возвращает TrajectoryResult через порт
+Use case формирует Response DTO", fillcolor="#f1edff"];
+ Presenter [label="7. ConsoleTrajectoryPresenter отображает характеристики и координатные точки", fillcolor="#eaf2ff"];
+ UI -> UC -> Rules -> Port -> Engine -> Result -> Presenter;
+}
