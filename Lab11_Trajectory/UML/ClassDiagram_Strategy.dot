@@ -1,0 +1,27 @@
+digraph StrategyPattern {
+  graph [rankdir=TB, bgcolor="white", pad="0.25", nodesep="0.48", ranksep="0.62",
+        splines=polyline, fontname="DejaVu Sans", labelloc=t,
+        label="Паттерн «Стратегия» — взаимозаменяемые алгоритмы расчёта траектории",
+        fontsize=18];
+  node [shape=record, style="rounded,filled", fillcolor="#f7f9fc", color="#4b5563",
+        fontname="DejaVu Sans", fontsize=10, margin="0.14,0.10"];
+  edge [color="#374151", fontname="DejaVu Sans", fontsize=9, arrowsize=0.8];
+
+  Client [label="{Program (Client)|Выбирает конкретный алгоритм
+и передаёт его контексту}", fillcolor="#eaf2ff"];
+  Context [label="{TrajectoryReportTemplate (Context)|-_strategy: ITrajectoryCalculationStrategy\l+Run(parameters): TrajectoryResult\lДелегирует вычисление стратегии}", fillcolor="#fff4df"];
+  Strategy [label="{«interface» ITrajectoryCalculationStrategy|+Name: string\l+Calculate(parameters): TrajectoryResult\l}", fillcolor="#e5f7ed"];
+  Ideal [label="{IdealBallisticStrategy|+Calculate(parameters)\lВетер = 0; сопротивление = 0}"];
+  Wind [label="{ConstantWindStrategy|+Calculate(parameters)\lУчитывает WindSpeed}"];
+  Drag [label="{HorizontalDragStrategy|-_dragCoefficient: double\l+Calculate(parameters)\lУчитывает линейное сопротивление}"];
+  Models [label="{Входные и выходные модели|TrajectoryParameters — параметры запуска\lTrajectoryResult — характеристики и точки движения}", fillcolor="#f1edff"];
+
+  Client -> Context [label="создаёт с выбранной стратегией"];
+  Context -> Strategy [label="вызывает Calculate()"];
+  Ideal -> Strategy [style=dashed, arrowhead=empty, label="реализует"];
+  Wind -> Strategy [style=dashed, arrowhead=empty];
+  Drag -> Strategy [style=dashed, arrowhead=empty];
+  Strategy -> Models [style=dashed, label="использует типы"];
+
+  {rank=same; Ideal; Wind; Drag}
+}
