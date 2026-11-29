@@ -1,0 +1,29 @@
+digraph TemplateMethodPattern {
+  graph [
+    rankdir=TB, bgcolor="white", pad="0.28", nodesep="0.48", ranksep="0.62",
+    splines=ortho, fontname="DejaVu Sans", labelloc=t,
+    label="Паттерн «Шаблонный метод» — общий алгоритм формирования отчёта",
+    fontsize=18
+  ];
+  node [shape=record, style="rounded,filled", fillcolor="#f7f9fc", color="#4b5563",
+        fontname="DejaVu Sans", fontsize=10, margin="0.14,0.10"];
+  edge [color="#374151", fontname="DejaVu Sans", fontsize=9, arrowsize=0.8];
+
+  Client [label="{Program (Client)|Создаёт нужный тип отчёта\nи вызывает Run(parameters)}", fillcolor="#eaf2ff"];
+  Base [label="{abstract TrajectoryReportTemplate|-_strategy: ITrajectoryCalculationStrategy\l+Run(parameters): TrajectoryResult  «template»\l#BeforeCalculation(parameters)\l#PrintHeader(parameters, result)\l#PrintSummary(result)\l#PrintAdditionalInformation(result)\l#AfterCalculation(parameters, result)\l}", fillcolor="#fff4df"];
+  Summary [label="{SummaryTrajectoryReport|+PrintHeader(parameters, result)\l+PrintSummary(result)\lКраткий вывод основных характеристик}"];
+  Detailed [label="{DetailedTrajectoryReport|+PrintHeader(parameters, result)\l+PrintSummary(result)\l+PrintAdditionalInformation(result)\lСводка и таблица координат}"];
+  Strategy [label="{ITrajectoryCalculationStrategy|+Calculate(parameters): TrajectoryResult\lВнешняя точка делегирования расчёта}", fillcolor="#e5f7ed"];
+  Validator [label="{TrajectoryValidator|+Validate(parameters): void\lПроверяет входные данные}"];
+  Models [label="{Предметные модели|TrajectoryParameters\lTrajectoryResult\lTrajectoryPoint}", fillcolor="#f1edff"];
+
+  Client -> Base [label="вызывает Run()"];
+  Summary -> Base [arrowhead=empty, label="наследует"];
+  Detailed -> Base [arrowhead=empty, label="наследует"];
+  Base -> Strategy [label="делегирует расчёт", arrowhead=vee];
+  Base -> Validator [style=dashed, label="проверяет параметры"];
+  Base -> Models [style=dashed, label="использует"];
+
+  {rank=same; Summary; Detailed}
+  {rank=same; Strategy; Validator; Models}
+}

@@ -1,0 +1,20 @@
+
+digraph G {
+ graph [rankdir=TB, bgcolor="white", pad="0.25", nodesep="0.30", ranksep="0.40", splines=ortho, fontname="DejaVu Sans", labelloc=t, label="Последовательность вызовов шаблонного метода Run()", fontsize=17];
+ node [shape=box, style="rounded,filled", fillcolor="#f7f9fc", color="#4b5563", fontname="DejaVu Sans", fontsize=10, margin="0.14,0.08", width=5.8];
+ edge [color="#374151", fontname="DejaVu Sans", fontsize=9, arrowsize=0.8];
+ Client [label="1. Program вызывает Run(parameters)", fillcolor="#eaf2ff"];
+ Template [label="2. TrajectoryReportTemplate.Run()
+Фиксирует порядок этапов шаблонного алгоритма", fillcolor="#fff4df"];
+ Validator [label="3. TrajectoryValidator.Validate()
+Проверяет входные значения до вычисления"];
+ Strategy [label="4. ITrajectoryCalculationStrategy.Calculate()
+Выбранная стратегия задаёт физический алгоритм", fillcolor="#e5f7ed"];
+ Math [label="5. TrajectoryMath рассчитывает время, высоту, дальность и точки"];
+ Result [label="6. Формируется TrajectoryResult
+Единая модель результата для всех стратегий", fillcolor="#f1edff"];
+ Display [label="7. Шаблон выполняет PrintHeader(), PrintSummary() и hook PrintAdditionalInformation()
+SummaryTrajectoryReport и DetailedTrajectoryReport определяют представление", fillcolor="#eaf2ff"];
+ Return [label="8. Run() возвращает TrajectoryResult клиенту", fillcolor="#e5f7ed"];
+ Client -> Template -> Validator -> Strategy -> Math -> Result -> Display -> Return;
+}
