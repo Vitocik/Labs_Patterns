@@ -1,0 +1,23 @@
+digraph CircuitBreakerClass {
+  graph [rankdir=TB, bgcolor="white", pad="0.28", nodesep="0.48", ranksep="0.58", splines=ortho, fontname="DejaVu Sans", labelloc=t, label="Паттерн «Circuit Breaker» — защита клиента расчёта траектории", fontsize=21];
+  node [shape=plain, fontname="DejaVu Sans", fontsize=13];
+  edge [fontname="DejaVu Sans", fontsize=10, color="#43566b", arrowsize=0.85];
+
+  Client [label=< <TABLE BORDER="1" CELLBORDER="0" CELLSPACING="0" CELLPADDING="9" COLOR="#365a7a"><TR><TD BGCOLOR="#dceaf7"><B>TrajectoryConsoleClient</B><BR/><FONT POINT-SIZE="11">Клиентское приложение</FONT></TD></TR><TR><TD ALIGN="LEFT">+ SendScenarioAsync()<BR/>+ выводит состояние автомата</TD></TR></TABLE> >];
+  HttpClient [label=< <TABLE BORDER="1" CELLBORDER="0" CELLSPACING="0" CELLPADDING="9" COLOR="#365a7a"><TR><TD BGCOLOR="#eaf1f8"><B>HttpClient</B></TD></TR><TR><TD ALIGN="LEFT">+ SendAsync(request)<BR/>передаёт запрос в HTTP pipeline</TD></TR></TABLE> >];
+  Breaker [label=< <TABLE BORDER="1" CELLBORDER="0" CELLSPACING="0" CELLPADDING="9" COLOR="#9b6b27"><TR><TD BGCOLOR="#fff0cf"><B>&lt;&lt;DelegatingHandler&gt;&gt;</B><BR/><B>CircuitBreakerHandler</B></TD></TR><TR><TD ALIGN="LEFT">- failureThreshold: int<BR/>- consecutiveFailures: int<BR/>- openDuration: TimeSpan<BR/>- state: CircuitState<BR/>- openedAt: DateTimeOffset<BR/>- probeInProgress: bool</TD></TR><TR><TD ALIGN="LEFT">+ SendAsync()<BR/>- EnsureRequestAllowed()<BR/>- RegisterFailure()<BR/>- RegisterSuccess()</TD></TR></TABLE> >];
+  State [label=< <TABLE BORDER="1" CELLBORDER="0" CELLSPACING="0" CELLPADDING="9" COLOR="#5d7b58"><TR><TD BGCOLOR="#e5f1df"><B>&lt;&lt;enum&gt;&gt; CircuitState</B></TD></TR><TR><TD ALIGN="LEFT">Closed<BR/>Open<BR/>HalfOpen</TD></TR></TABLE> >];
+  Remote [label=< <TABLE BORDER="1" CELLBORDER="0" CELLSPACING="0" CELLPADDING="9" COLOR="#365a7a"><TR><TD BGCOLOR="#dceaf7"><B>Trajectory.Service</B><BR/><FONT POINT-SIZE="11">Удалённый ASP.NET Core API</FONT></TD></TR><TR><TD ALIGN="LEFT">POST /api/trajectory/calculate<BR/>GET /health</TD></TR></TABLE> >];
+  Calculator [label=< <TABLE BORDER="1" CELLBORDER="0" CELLSPACING="0" CELLPADDING="9" COLOR="#365a7a"><TR><TD BGCOLOR="#eaf1f8"><B>TrajectoryCalculator</B></TD></TR><TR><TD ALIGN="LEFT">+ Calculate(request)<BR/>проверяет данные и вычисляет<BR/>время, высоту, дальность, точки</TD></TR></TABLE> >];
+  Contracts [label=< <TABLE BORDER="1" CELLBORDER="0" CELLSPACING="0" CELLPADDING="9" COLOR="#5d7b58"><TR><TD BGCOLOR="#e5f1df"><B>Trajectory.Contracts</B></TD></TR><TR><TD ALIGN="LEFT">TrajectoryRequest<BR/>TrajectoryResponse<BR/>TrajectoryPointDto</TD></TR></TABLE> >];
+
+  Client -> HttpClient [label="использует"];
+  HttpClient -> Breaker [label="передаёт запрос"];
+  Breaker -> Remote [label="пересылает только при разрешённом состоянии"];
+  Breaker -> State [label="хранит и меняет"];
+  Remote -> Calculator [label="делегирует расчёт"];
+  Client -> Contracts [style=dashed, arrowhead=none, label="создаёт запрос"];
+  Remote -> Contracts [style=dashed, arrowhead=none, label="возвращает DTO"];
+  {rank=same; Breaker; State}
+  {rank=same; Remote; Contracts}
+}

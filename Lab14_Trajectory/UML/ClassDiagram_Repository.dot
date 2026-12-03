@@ -1,0 +1,25 @@
+digraph RepositoryClass {
+  graph [rankdir=TB, bgcolor="white", pad="0.25", nodesep="0.55", ranksep="0.75", splines=ortho, fontname="DejaVu Sans", labelloc=t, label="Паттерн «Repository» — отделение хранения сценариев от логики приложения", fontsize=19];
+  node [shape=plain, fontname="DejaVu Sans", fontsize=11];
+  edge [fontname="DejaVu Sans", fontsize=9, color="#43566b", arrowsize=0.8];
+
+  Program [label=< <TABLE BORDER="1" CELLBORDER="0" CELLSPACING="0" CELLPADDING="7" COLOR="#365a7a"><TR><TD BGCOLOR="#dceaf7"><B>Program</B><BR/><FONT POINT-SIZE="9">Клиент</FONT></TD></TR><TR><TD ALIGN="LEFT">создаёт зависимости<BR/>демонстрирует CRUD-операции</TD></TR></TABLE> >];
+  Service [label=< <TABLE BORDER="1" CELLBORDER="0" CELLSPACING="0" CELLPADDING="7" COLOR="#365a7a"><TR><TD BGCOLOR="#dceaf7"><B>TrajectoryCatalogService</B></TD></TR><TR><TD ALIGN="LEFT">- repository: ITrajectoryRepository<BR/>- calculator: TrajectoryCalculator</TD></TR><TR><TD ALIGN="LEFT">+ SaveScenarioAsync()<BR/>+ GetScenarioAsync()<BR/>+ GetAllScenariosAsync()<BR/>+ DeleteScenarioAsync()<BR/>+ CalculateSavedScenarioAsync()</TD></TR></TABLE> >];
+  Interface [label=< <TABLE BORDER="1" CELLBORDER="0" CELLSPACING="0" CELLPADDING="7" COLOR="#9b6b27"><TR><TD BGCOLOR="#fff0cf"><B>&lt;&lt;interface&gt;&gt;</B><BR/><B>ITrajectoryRepository</B></TD></TR><TR><TD ALIGN="LEFT">+ SaveAsync(scenario)<BR/>+ GetByIdAsync(id)<BR/>+ GetAllAsync()<BR/>+ DeleteAsync(id)</TD></TR></TABLE> >];
+  JsonRepo [label=< <TABLE BORDER="1" CELLBORDER="0" CELLSPACING="0" CELLPADDING="7" COLOR="#5d7b58"><TR><TD BGCOLOR="#e5f1df"><B>JsonTrajectoryRepository</B></TD></TR><TR><TD ALIGN="LEFT">- filePath: string<BR/>- gate: SemaphoreSlim</TD></TR><TR><TD ALIGN="LEFT">+ CRUD-методы<BR/>- ReadUnsafeAsync()<BR/>- WriteUnsafeAsync()</TD></TR></TABLE> >];
+  Scenario [label=< <TABLE BORDER="1" CELLBORDER="0" CELLSPACING="0" CELLPADDING="7" COLOR="#365a7a"><TR><TD BGCOLOR="#eaf1f8"><B>TrajectoryScenario</B></TD></TR><TR><TD ALIGN="LEFT">Id: Guid<BR/>Name: string<BR/>Parameters: TrajectoryParameters<BR/>CreatedAtUtc: DateTimeOffset</TD></TR></TABLE> >];
+  File [label=< <TABLE BORDER="1" CELLBORDER="0" CELLSPACING="0" CELLPADDING="7" COLOR="#5d7b58"><TR><TD BGCOLOR="#e5f1df"><B>JSON-файл</B></TD></TR><TR><TD ALIGN="LEFT">data/trajectory-scenarios.json<BR/>массив сценариев</TD></TR></TABLE> >];
+  Calculator [label=< <TABLE BORDER="1" CELLBORDER="0" CELLSPACING="0" CELLPADDING="7" COLOR="#365a7a"><TR><TD BGCOLOR="#eaf1f8"><B>TrajectoryCalculator</B></TD></TR><TR><TD ALIGN="LEFT">+ Calculate(parameters)<BR/>не зависит от Repository</TD></TR></TABLE> >];
+  Model [label=< <TABLE BORDER="1" CELLBORDER="0" CELLSPACING="0" CELLPADDING="7" COLOR="#365a7a"><TR><TD BGCOLOR="#eaf1f8"><B>TrajectoryParameters</B></TD></TR><TR><TD ALIGN="LEFT">StartX, StartY, InitialSpeed<BR/>LaunchAngleDeg, Gravity<BR/>TimeStep, WindSpeed</TD></TR></TABLE> >];
+
+  Program -> Service [label="вызывает сценарии"];
+  Service -> Interface [label="зависит от абстракции"];
+  JsonRepo -> Interface [style=dashed, arrowhead=empty, label="реализует"];
+  JsonRepo -> File [label="сериализует / читает"];
+  JsonRepo -> Scenario [style=dashed, arrowhead=none, label="сохраняет сущности"];
+  Service -> Calculator [label="вычисляет результат"];
+  Scenario -> Model [label="содержит"];
+  Calculator -> Model [label="принимает"];
+  {rank=same; Program; Service; Calculator}
+  {rank=same; Interface; JsonRepo; Scenario}
+}
