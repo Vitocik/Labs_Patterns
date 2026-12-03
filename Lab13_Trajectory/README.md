@@ -67,7 +67,7 @@ Circuit Breaker («предохранитель») используется дл
 
 **Рисунок 1 — Диаграмма классов паттерна «Circuit Breaker»**
 
-![Диаграмма классов Circuit Breaker](Lab13_Trajectory_CircuitBreaker/UML/ClassDiagram_CircuitBreaker.png)
+![Диаграмма классов Circuit Breaker](/UML/ClassDiagram_CircuitBreaker.png)
 
 На диаграмме показано размещение `CircuitBreakerHandler` в цепочке HTTP-обработчиков. Клиент отправляет запрос через `HttpClient`, обработчик контролирует состояние автомата и только после проверки передаёт запрос удалённому API. Перечисление `CircuitState` задаёт допустимые состояния автомата.
 
